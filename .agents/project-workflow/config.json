@@ -1,1 +1,10 @@
-{"schemaVersion":1,"project":"test-wf","defaultBranch":"main","projectsDir":"projects","assignments":{"docIntegrator":"product-manager","devIntegrator":"leader"}}
+{
+  "schemaVersion": 1,
+  "project": "test-wf",
+  "defaultBranch": "main",
+  "projectsDir": "projects",
+  "assignments": {
+    "docIntegrator": "product-manager",
+    "devIntegrator": "leader"
+  }
+}

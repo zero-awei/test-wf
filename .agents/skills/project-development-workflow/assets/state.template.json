@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "project": "",
+  "defaultBranch": "master",
+  "version": "1.0.0",
+  "projectsDir": "projects",
+  "status": "active",
+  "currentStep": "S0.1",
+  "completedSteps": [],
+  "assignments": {
+    "docIntegrator": "product-manager",
+    "devIntegrator": "leader"
+  },
+  "finalAcceptance": {
+    "code": "pending",
+    "product": "pending"
+  },
+  "blocked": null,
+  "updatedAt": null,
+  "updatedByRole": null,
+  "notes": []
+}

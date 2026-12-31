@@ -1,0 +1,54 @@
+#!/bin/sh
+# Run the branch scope check against staged changes before every commit.
+set -u
+
+run_python() {
+  if command -v py >/dev/null 2>&1; then
+    py -3 "$@"
+  elif command -v python3 >/dev/null 2>&1; then
+    python3 "$@"
+  elif command -v python >/dev/null 2>&1; then
+    python "$@"
+  else
+    return 127
+  fi
+}
+
+# A user-authorized exemption is scoped to this worktree's Git directory.
+# The hook file may be shared by linked worktrees when core.hooksPath is shared.
+git_dir=$(git rev-parse --absolute-git-dir 2>/dev/null) || {
+  echo "branch-scope: cannot locate Git directory" >&2
+  exit 1
+}
+exemption="$git_dir/project-workflow-hook-exemption.json"
+if [ -f "$exemption" ]; then
+  if run_python -c 'import json,sys; d=json.load(open(sys.argv[1],encoding="utf-8")); sys.exit(0 if isinstance(d,dict) and d.get("policy")=="disabled-by-user" and isinstance(d.get("reason"),str) and d["reason"].strip() else 1)' "$exemption"; then
+    exit 0
+  fi
+  echo "branch-scope: invalid hook exemption marker; commit blocked" >&2
+  exit 1
+fi
+
+repo_root=$(git rev-parse --show-toplevel 2>/dev/null) || {
+  echo "branch-scope: cannot locate repository root" >&2
+  exit 1
+}
+
+checker="$repo_root/.agents/skills/project-development-workflow/scripts/check-branch-scope.py"
+if [ ! -f "$checker" ]; then
+  echo "branch-scope: checker not found: $checker" >&2
+  exit 1
+fi
+
+if ! run_python --version >/dev/null 2>&1; then
+  echo "branch-scope: Python 3 not found; commit blocked" >&2
+  exit 1
+fi
+run_python "$checker" --repo "$repo_root" --staged
+status=$?
+
+if [ "$status" -ne 0 ]; then
+  echo "commit blocked: staged changes violate this branch's file scope" >&2
+  echo "By project rules, do not bypass this hook with --no-verify." >&2
+fi
+exit "$status"

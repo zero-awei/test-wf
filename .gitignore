@@ -1,0 +1,57 @@
+# DeepSeek Harness (DSH) workspace data and plugin-generated files
+/.dsh*
+/dsh*
+
+# IDE Files #
+.idea
+.project
+.settings
+.DS_Store
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Ll]og/
+[Ll]ogs/
+build/
+tests/*.exe
+target
+*.dat
+*.log
+
+# Visual Studio 2015/2017 cache/options directory
+.vs/
+# Uncomment if you have tasks that create the project's static files in wwwroot
+#wwwroot/
+
+# Visual Studio 2017 auto generated files
+Generated\ Files/
+
+# MSTest test Results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+
+# Project-level skills are part of the repository and must be committed.
+# Only local workflow state under .agents/project-workflow/ is ignored separately.
+!.agents/
+!.agents/**
+
+# Python bytecode caches (must come after !.agents/** so caches inside skills stay ignored)
+__pycache__/
+*.py[cod]

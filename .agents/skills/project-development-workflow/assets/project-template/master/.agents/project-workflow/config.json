@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "project": "{{项目名}}",
+  "defaultBranch": "{{defaultBranch}}",
+  "projectsDir": "{{projectsDir}}",
+  "assignments": {
+    "docIntegrator": "product-manager",
+    "devIntegrator": "leader"
+  }
+}

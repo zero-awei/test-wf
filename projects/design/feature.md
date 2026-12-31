@@ -1,4 +1,4 @@
 # Feature design
 
 Feature: greeting
-Owner: A
+Owners: A, B

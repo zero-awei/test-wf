@@ -1,0 +1,47 @@
+name: Branch scope gate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branch-scope-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  branch-scope:
+    name: branch-scope
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out trusted base commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+
+      - name: Fetch pull request head object
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head:refs/remotes/pull/head"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Prepare ephemeral state from config
+        run: python .agents/skills/project-development-workflow/scripts/prepare-ci-state.py --repo .
+
+      - name: Check pull request branch scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BRANCH: ${{ github.head_ref }}
+        run: >-
+          python .agents/skills/project-development-workflow/scripts/check-branch-scope.py
+          --repo .
+          --branch "$PR_BRANCH"
+          --base "$BASE_SHA"
+          --head "$HEAD_SHA"

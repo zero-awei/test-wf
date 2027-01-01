@@ -48,8 +48,8 @@ git ls-files -- .agents/skills .agents/project-workflow/.gitignore
 - `doc-<topic>` 从 `doc` 创建；`arch-<topic>` 从 `arch` 创建；都只合并回各自的父分支。
 - 首个版本开发分支从最新的 `arch` 创建；后续每个版本的开发分支以上一版 `dev-<prev>` 为基线创建，再合并最新的 `arch`。
 - `v<version>` 从对应的 `dev-<version>` 创建，并合并最新的 `doc` 分支；不直接从默认分支或其他开发分支创建。只有 S4 的全部验收通过后才创建定版分支，定版阶段不再执行验收；随后在 `v<version>` 分支上打标签发布，不合入默认分支。
-- 默认分支（通常 `master` / `main`，以 config 的 `defaultBranch` 为准并填入 `state.defaultBranch`）基本上不动，只在组长维护项目自述、根级配置、`.agents/` 项目级技能文件或两个 PR 描述模板时直接修改；不接收 `doc`、`arch`、`dev-*`、`v*` 的合并。
-- 允许把最新的默认分支合并进阶段或任务分支，用于同步根 README、LICENSE、`.gitignore`、`.agents/**`、两个 PR 描述模板和 `preview/**`；不得把这些默认分支职责文件在任务分支中改成与当前默认分支不同的内容。阶段/任务分支的任何内容都不反向合入默认分支。
+- 默认分支（通常 `master` / `main`，以 config 的 `defaultBranch` 为准并填入 `state.defaultBranch`）基本上不动，只在组长维护项目自述、根级配置、`.agents/` 项目级技能文件、两个 PR 描述模板或 `.github/workflows/` 服务端门禁工作流时直接修改；不接收 `doc`、`arch`、`dev-*`、`v*` 的合并。
+- 允许把最新的默认分支合并进阶段或任务分支，用于同步根 README、LICENSE、`.gitignore`、`.agents/**`、两个 PR 描述模板、`.github/workflows/**` 和 `preview/**`；不得把这些默认分支职责文件在任务分支中改成与当前默认分支不同的内容。阶段/任务分支的任何内容都不反向合入默认分支。
 - `master` 不含 `documents/` 和 `<projects-dir>/`；`doc` 分支只维护 `documents/`，`arch`、`dev-*` 及任务分支只维护 `<projects-dir>/`。所有分支只修改职责范围内的文件，不删除、覆盖或顺手修改其他范围的文件。
 - `<projects-dir>/` 是 `arch` 和开发分支的项目目录名。S0.1 由组长询问用户确定并写入 `config.projectsDir`（可直接采用默认 `projects`），由 config 填入 `state.projectsDir`，同时替换根 README 中的 `{{projectsDir}}`；S2.1 及后续阶段只使用该名称，技术官不再改名或更新根 README。`arch`、`arch-<topic>`、`dev-*`、`fun-*`、`fix-*` 一律使用该名称。
 - 阶段分支渐进创建，不能提前一口气建好。
@@ -57,7 +57,7 @@ git ls-files -- .agents/skills .agents/project-workflow/.gitignore
 ### 分支内容模板
 
 - 默认分支 `master` / `main`：参考模板仓库的 `master` 分支，只放通用项目自述和仓库根文件，不含 `documents/` 和 `<projects-dir>/`。项目级根 `README.md` 使用[项目 README 模板](../assets/project-template/master/README.md)，标题为 `# 🚀 {{项目名}}`，一级、二级、三级标题前保留 emoji 前缀；忽略配置使用模板的 [.gitignore](../assets/project-template/master/.gitignore)，许可使用 [LICENSE](../assets/project-template/master/LICENSE)，自述配图使用 [preview/README.md](../assets/project-template/master/preview/README.md) 占位，初始化时原样带入。初始化根 README 时同时替换 `{{项目名}}` 和在 S0.1 已确认的 `{{projectsDir}}`。
-- 默认分支只在维护自述、根级配置、`preview/`、`.agents/` 项目级技能文件或 PR 描述模板时由组长直接改动，不从其他分支合并。
+- 默认分支只在维护自述、根级配置、`preview/`、`.agents/` 项目级技能文件、PR 描述模板或 `.github/workflows/` 服务端门禁工作流时由组长直接改动，不从其他分支合并。
 - 项目配置：`assets/project-template/master/.agents/project-workflow/config.json` 提供项目级稳定设定的模板；S0.1 替换占位符并提交，初始化/恢复时填入 state 同名字段。
 - PR 描述模板：`assets/project-template/master/` 同时提供 `.gitee/PULL_REQUEST_TEMPLATE.md` 和 `.github/PULL_REQUEST_TEMPLATE.md`，S0.1 随默认分支基线带入；它只记录人工门禁，不自动运行检查或替代用户合并确认。
 - 初始化时把根 README 标题和正文里的 `{{项目名}}` 替换为实际项目名。
@@ -69,7 +69,7 @@ git ls-files -- .agents/skills .agents/project-workflow/.gitignore
 
 | 分支 | 职责范围 | 从哪创建 | 谁创建 | 合并去向 | 谁合并 |
 | --- | --- | --- | --- | --- | --- |
-| 默认分支（通常 `master` / `main`） | 自述文件、仓库根文件、`preview/` 自述配图、`.agents/` 项目级技能文件和两个 PR 描述模板（`.gitee/PULL_REQUEST_TEMPLATE.md`、`.github/PULL_REQUEST_TEMPLATE.md`）；不含 `documents/`、`<projects-dir>/` | 仓库初始分支 | 不新建 | — | 仅组长维护自述、根级配置、`preview/`、`.agents/` 或 PR 描述模板时直接更新 |
+| 默认分支（通常 `master` / `main`） | 自述文件、仓库根文件、`preview/` 自述配图、`.agents/` 项目级技能文件、两个 PR 描述模板（`.gitee/PULL_REQUEST_TEMPLATE.md`、`.github/PULL_REQUEST_TEMPLATE.md`）和可选的 `.github/workflows/` 服务端门禁工作流；不含 `documents/`、`<projects-dir>/` | 仓库初始分支 | 不新建 | — | 仅组长维护自述、根级配置、`preview/`、`.agents/`、PR 描述模板或 CI 工作流时直接更新 |
 | `doc` | `documents/` | 默认分支 | 组长（S0.2） | 合入 `v<version>`（S5.1），不合入默认分支 | 组长 |
 | `doc-<topic>` | `documents/` | `doc` | 任务执行人 `executor` | `doc` | 文档整合人 |
 | `arch` | `<projects-dir>/` | 默认分支 | 技术官（S2.1，需求确定后） | 不合入默认分支 | — |
@@ -87,7 +87,7 @@ git ls-files -- .agents/skills .agents/project-workflow/.gitignore
 - 后续版本的 `dev-<version>` 不能直接从默认分支创建；必须以上一版 `dev-<prev>` 为基线，再合并最新 `arch`。
 - `doc`、`arch`、`dev-*`、`v*` 都不合入默认分支。日常功能/修复先合入 `dev-*`；S4 完成全部验收后再由 `v*` 定版并打标签发布，不再在 `v*` 分支上验收。
 - 创建 `v<version>` 时，组长必须在 `dev-<version>` 的基础上合并最新的 `doc`；S5 只做定版，不再接收缺陷修复或执行验收，发现验收未通过时应留在 S4 完成修复和验收。
-- 默认分支只由组长在维护自述、根级配置、`preview/`、`.agents/` 项目级技能文件或 PR 描述模板时直接修改；不要把阶段分支、任务分支或版本分支合入默认分支。
+- 默认分支只由组长在维护自述、根级配置、`preview/`、`.agents/` 项目级技能文件、PR 描述模板或 `.github/workflows/` 服务端门禁工作流时直接修改；不要把阶段分支、任务分支或版本分支合入默认分支。
 - 任务分支只合回自己的父分支，不跨 `doc` / `arch` / `dev-*` 合并，不把任务分支持续保留为长期分支。
 - `tech-lead` 负责创建 `arch` 并作为架构整合人；具体 `arch-<topic>` 任务由任务执行人 `executor` 执行。
 - 所有分支只修改自己职责范围内的文件，不删除、覆盖或顺手格式化范围外文件或目录。尤其是 `doc` 分支模板只有 `documents/`，不得删除或修改 `<projects-dir>/`；`arch`、`dev-*` 及任务分支不得修改 `documents/` 或根 README。
@@ -174,7 +174,7 @@ Windows 没有 `python` 命令时同样改用 `py -3`。安装后，每次正常
 
 | 正在检查的分支 | 允许改动的路径（默认目录名） |
 | --- | --- |
-| 默认分支（config 的 `defaultBranch` → `state.defaultBranch`，通常 `master` / `main`） | `README.md`、`LICENSE`、`.gitignore`、`.agents/**`、`.gitee/PULL_REQUEST_TEMPLATE.md`、`.github/PULL_REQUEST_TEMPLATE.md`、`preview/**`（`.agents/project-workflow/state.json` 始终不允许提交） |
+| 默认分支（config 的 `defaultBranch` → `state.defaultBranch`，通常 `master` / `main`） | `README.md`、`LICENSE`、`.gitignore`、`.agents/**`、`.gitee/PULL_REQUEST_TEMPLATE.md`、`.github/PULL_REQUEST_TEMPLATE.md`、`.github/workflows/**`、`preview/**`（`.agents/project-workflow/state.json` 始终不允许提交） |
 | `doc` 或 `doc-<topic>` | 仅 `documents/**` |
 | `arch` 或 `arch-<topic>` | 仅 `<projects-dir>/**`（默认 `projects/**`） |
 | `dev-*`、`fun-*`、`fix-*` | 仅 `<projects-dir>/**`（默认 `projects/**`） |
@@ -187,7 +187,7 @@ Windows 没有 `python` 命令时同样改用 `py -3`。安装后，每次正常
 - `int-<source-branch>` 按其源任务分支原来的目标分支做对比；临时分支合并目标分支后，把该目标分支作为 `--base`。
 - `doc` / `arch` 创建分支时对比默认分支；`dev-<version>` 对比上一版 `dev-<prev>`（首版对比 `arch`）；`v<version>` 对比 `dev-<version>`。
 - 根 README、`documents/`、`<projects-dir>/` 等只要有一条不在上表范围内，就不得提交或合并。
-- **同步默认分支例外**：在非默认分支上，`README.md`、`LICENSE`、`.gitignore`、`.agents/**`、两个 PR 描述模板、`preview/**` 若由合并默认分支带入且提交内容与当前默认分支一致，允许通过范围检查（输出会显示 `default_synced=N`）。若同名文件内容与默认分支不一致，仍视为越界；`state.json` 永远不允许提交或合并。
+- **同步默认分支例外**：在非默认分支上，`README.md`、`LICENSE`、`.gitignore`、`.agents/**`、两个 PR 描述模板、`.github/workflows/**`、`preview/**` 若由合并默认分支带入且提交内容与当前默认分支一致，允许通过范围检查（输出会显示 `default_synced=N`）。若同名文件内容与默认分支不一致，仍视为越界；`state.json` 永远不允许提交或合并。
 
 ### 合并
 
@@ -205,7 +205,7 @@ Windows 没有 `python` 命令时同样改用 `py -3`。安装后，每次正常
 
 | 保护分支 | 允许维护/合并 |
 | --- | --- |
-| 默认分支（通常 `master` / `main`） | 只允许组长直接维护自述、根级配置、`preview/`、`.agents/` 和 PR 描述模板；不接收阶段分支合并 |
+| 默认分支（通常 `master` / `main`） | 只允许组长直接维护自述、根级配置、`preview/`、`.agents/`、PR 描述模板和 `.github/workflows/` 服务端门禁工作流；不接收阶段分支合并 |
 | `doc` | 只接受文档整合人合并 |
 | `arch` | 只接受技术官合并 |
 | `dev-<version>` | 只接受开发整合人合并 |
@@ -229,6 +229,14 @@ GitHub 的保护分支只读核验脚本用法、输出含义和限制见 [GitHu
 ### 可选：服务端硬门禁
 
 本地 `pre-commit` hook 和 `git commit --no-verify` 可以被绕过；当前技能默认只约束本地流程。需要多人强约束时，可让 Gitee Go、GitHub Actions 或其他 CI 在 PR/MR 上对完整分支范围运行 `check-branch-scope.py --branch <源分支> --base <目标分支> --head <源提交>`，并把该结果设为必需检查。此技能不默认创建或启用平台 CI，启用前需在对应平台验证脚本可运行且不会绕过本地评审和用户合并确认。
+
+GitHub Actions 示例：[assets/ci/github-actions-branch-scope.yml](../assets/ci/github-actions-branch-scope.yml)。复制到 `.github/workflows/` 并推送至受保护分支；该工作流只检出**受信任的 base commit** 来运行本技能的脚本，再单独 fetch PR head，仅把 head 作为 `--head` 提交 SHA 进行比较，不执行 PR 中的脚本代码。工作流在 CI 中运行 `prepare-ci-state.py` 从 config 生成临时 `state.json`（不提交），然后执行：
+
+```text
+python .agents/skills/project-development-workflow/scripts/check-branch-scope.py --repo . --branch "$PR_BRANCH" --base "$BASE_SHA" --head "$HEAD_SHA"
+```
+
+启用步骤：把工作流提交到默认分支；在 GitHub 分支保护或 Rulesets 中把状态检查 `branch-scope` 设为必需；再在有本地 hook 的 clone 里用 `git commit --no-verify` 提交一个越界改动并开 PR，确认远端检查失败且不能合并。默认分支职责范围允许 `.github/workflows/**`；其他分支只能原样同步默认分支的工作流，不能自行改写。CI 门禁只提供路径范围的硬阻断，仍不能代替本地评审、用户确认和完整目标分支校验。
 
 ### 集成冲突与临时集成分支
 

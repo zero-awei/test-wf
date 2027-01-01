@@ -79,7 +79,7 @@ PR/MR：<编号与链接>
 - 常设角色：组长、技术官、产品经理、任务执行人（`executor`）；整合人是职责，不是额外角色。整合人负责集成检查和合并；冲突时按 Git 规范使用 `int-<source-branch>` 临时分支，先列冲突点由用户决定处理方式，不改源任务分支。正常功能修改由 `executor` 完成；一个人可以担任多个角色，但一次调用只以一个角色工作。
 - 项目级稳定设定在已提交的 `.agents/project-workflow/config.json`（`schemaVersion`、`project`、`defaultBranch`、`projectsDir`、`assignments`）；S0.1 由用户确认写入，初始化或恢复时同步到 state 同名字段。字段规则、默认分支校验和项目目录名迁移见[流程参考](references/workflow.md)；`state.json` 结构不变且不提交，`config.json` 必须提交。
 - 模板位于 `assets/project-template/`，按 `master`、`doc`、`arch` 的节点职责带入；其中包含 `.gitee/PULL_REQUEST_TEMPLATE.md` 和 `.github/PULL_REQUEST_TEMPLATE.md` 的 PR 描述模板。模板只记录人工门禁，不是自动检查。
-- 每个分支只修改职责范围内的文件：默认分支（通常 `master` / `main`）维护自述、根级配置、`preview/`、`.agents/` 技能文件和两个 PR 描述模板（`.gitee/PULL_REQUEST_TEMPLATE.md`、`.github/PULL_REQUEST_TEMPLATE.md`）；`doc*` 只改 `documents/`；`arch*`、`dev-*`、`fun-*`、`fix-*` 只改 `<projects-dir>/`；`v*` 合并两者。
+- 每个分支只修改职责范围内的文件：默认分支（通常 `master` / `main`）维护自述、根级配置、`preview/`、`.agents/` 技能文件、两个 PR 描述模板（`.gitee/PULL_REQUEST_TEMPLATE.md`、`.github/PULL_REQUEST_TEMPLATE.md`）和可选的 `.github/workflows/` 服务端门禁工作流；`doc*` 只改 `documents/`；`arch*`、`dev-*`、`fun-*`、`fix-*` 只改 `<projects-dir>/`；`v*` 合并两者。
 - `.agents/skills/`、`.agents/project-workflow/.gitignore` 和 `.agents/project-workflow/config.json` 必须入库；只有本地 `.agents/project-workflow/state.json` 不提交。模板与忽略规则以 Git 规范为准。
 - 修改本技能脚本后运行离线回归测试：`python -m unittest discover -s .agents/skills/project-development-workflow/tests -v`，说明见 [tests/README.md](tests/README.md)。
 

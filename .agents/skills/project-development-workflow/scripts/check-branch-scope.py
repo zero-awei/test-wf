@@ -143,6 +143,7 @@ def scope_for(
             "default-branch self-description/root files",
             lambda p: p in roots
             or under(p, ".agents")
+            or under(p, ".github/workflows")
             or under(p, "preview")
             or p in PR_TEMPLATE_PATHS,
         )

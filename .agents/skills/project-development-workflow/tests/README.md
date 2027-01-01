@@ -8,10 +8,11 @@ python -m unittest discover -s .agents/skills/project-development-workflow/tests
 
 On Windows, use `py -3` instead of `python` when needed.
 
-## Coverage (11 tests)
+## Coverage (12 tests)
 
 - `config.json` / `state.json` mismatch detection and `sync-state-from-config.py --apply`;
-- branch-scope pass, config mismatch, `origin/HEAD` refresh hint, per-branch path matrix (`doc`, `arch`, `dev`, `fun`, `fix`, `int`, `v`, default), `default_synced` preserved/modified files, and `state.json` rejection;
+- `prepare-ci-state.py` creates an ephemeral state from config when CI has no local state;
+- branch-scope pass, config mismatch, `origin/HEAD` refresh hint, per-branch path matrix (`doc`, `arch`, `dev`, `fun`, `fix`, `int`, `v`, default), `.github/workflows/**` allowed on default branch only, `default_synced` preserved/modified files, and `state.json` rejection;
 - `recover-state.py` from real Git branches/tags, tag evidence, empty `arch`, and preservation of confirmed progress;
 - invalid hook-exemption marker blocks an actual `git commit`;
 - linked worktree shared hook: `--check`, `--exempt`, actual exempt commit, `--clear-exemption` preserves the shared `core.hooksPath`, then out-of-scope commits are blocked again;

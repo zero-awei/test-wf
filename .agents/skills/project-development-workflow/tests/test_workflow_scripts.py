@@ -155,8 +155,10 @@ class ScopeMatrixTests(unittest.TestCase):
             cases = [
                 ("master", "preview/matrix.png", 0),
                 ("master", ".gitee/PULL_REQUEST_TEMPLATE.md", 0),
+                ("master", ".github/workflows/branch-scope.yml", 0),
                 ("master", "documents/matrix.md", 1),
                 ("master", "projects/matrix.md", 1),
+                ("fun-matrix-owner", ".github/workflows/branch-scope.yml", 1),
                 ("doc", "documents/matrix.md", 0),
                 ("doc", "projects/matrix.md", 1),
                 ("doc-prd", "documents/matrix.md", 0),
@@ -180,6 +182,22 @@ class ScopeMatrixTests(unittest.TestCase):
             state_stage = self.staged_check(repo, "master", str(STATE_REL).replace("\\", "/"), json.dumps(state_data()))
             self.assertEqual(state_stage.returncode, 1, state_stage.stdout + state_stage.stderr)
             self.assertIn("local workflow state must not be committed", state_stage.stdout)
+
+    def test_prepare_ci_state_from_config(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td) / "repo"
+            init_repo(repo)
+            git(repo, "add", "README.md", CONFIG_REL)
+            git(repo, "commit", "-q", "-m", "base")
+            self.assertFalse((repo / STATE_REL).exists())
+            p = run([PY, SCRIPTS / "prepare-ci-state.py", "--repo", repo])
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            state = json.loads((repo / STATE_REL).read_text(encoding="utf-8"))
+            for field, value in config_data().items():
+                if field in state:
+                    self.assertEqual(state[field], value)
+            self.assertEqual(state["currentStep"], "S0.1")
+            self.assertEqual(state["notes"], ["CI 临时 state：从 config.json 填入共享字段；仅用于只读范围检查，不提交。"])
 
     def test_default_synced_exception_and_modified_default_file(self):
         with tempfile.TemporaryDirectory() as td:
